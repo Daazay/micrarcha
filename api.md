@@ -54,7 +54,7 @@ Booking and Ticketing передаёт команды через брокер. �
 
 | Команда | Поля | Результат |
 |---|---|---|
-| `RequestPayment` | `paymentAttemptId`, `bookingId`, `amountMinor`, `currency` | `PaymentSucceeded` или `PaymentFailed` для Booking and Ticketing с идентификаторами попытки, Booking и Payment. |
+| `RequestPayment` | `paymentAttemptId`, `bookingId`, `amountMinor`, `currency`, `expiresAt` | `PaymentSucceeded` или `PaymentFailed` для Booking and Ticketing. Просроченная до первой отправки попытка даёт `PaymentFailed` с причиной `PAYMENT_WINDOW_EXPIRED`. При неизвестном результате отправленной попытки после срока выполняется только сверка. События содержат идентификаторы попытки, Booking и Payment. |
 | `RequestRefund` | `refundId`, `ticketId`, `paymentId`, `amountMinor`, `currency` | `RefundCompleted` или `RefundFailed` для Booking and Ticketing с идентификаторами Refund, Payment и Ticket. `RefundCompleted` также получает Operation History. |
 
 Повтор с тем же идентификатором и данными относится к существующей операции. Несовпадение данных фиксируется как ошибка. При тайм-ауте провайдера операция остаётся `PENDING` до сверки. Личный кабинет получает результат через Booking and Ticketing.
