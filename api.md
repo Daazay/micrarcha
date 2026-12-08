@@ -8,10 +8,10 @@
 
 | Метод | Вход | Успех | Другие исходы |
 |---|---|---|---|
-| `POST /bookings` | `tripId`, `carriageId`, `seatId`, `fromStopId`, `toStopId` | `201` — `bookingId`, `expiresAt`. Место закреплено на всём участке. | `409` — хотя бы один перегон занят. |
+| `POST /bookings` | `tripId`, `carriageId`, `seatId`, `fromStopId`, `toStopId` | `201` — `bookingId`, `expiresAt`, `amountMinor`, `currency`. Место и цена закреплены на выбранном участке. | `409` — хотя бы один перегон занят. |
 | `PUT /bookings/{bookingId}/passenger` | `passengerId` | `204`, без тела. Повтор сохраняет прежний выбор. | `404` — Booking недоступна; `409` — истёк срок или началась оплата; `422` — профиль недоступен. |
 | `POST /bookings/{bookingId}/payment` | Без тела | `202` — `paymentAttemptId`, статус, `expiresAt`; для завершённой попытки `200` с результатом. | `404`; `409` — новая оплата невозможна, например Passenger ещё не выбран. |
-| `GET /bookings/{bookingId}` | `bookingId` в пути | `200` — `paymentStatus` и `ticketId`. До выпуска Ticket его идентификатор равен `null`. | `404`. |
+| `GET /bookings/{bookingId}` | `bookingId` в пути | `200` — `amountMinor`, `currency`, `paymentStatus` и `ticketId`. До выпуска Ticket его идентификатор равен `null`. | `404`. |
 | `POST /tickets/{ticketId}/return` | Без тела | `202` — `ticketStatus`, `refundId`, `refundStatus`; повтор для оформленного возврата — `200` с тем же `refundId`. | `404`; `409` — условия возврата не выполнены. |
 | `POST /tickets/{ticketId}/resend-email` | Заголовок `Idempotency-Key` | `202` — `requestId`. Сетевой повтор использует тот же ключ; новое нажатие — новый. | `404`. |
 
