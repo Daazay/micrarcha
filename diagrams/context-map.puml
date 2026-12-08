@@ -11,13 +11,15 @@ rectangle "Passenger Management" as Passengers
 rectangle "Notifications" as Notifications
 rectangle "Operation History" as History
 
-Booking --> Search : publishes seat availability updates
+Booking --> Search : publishes availability\nsnapshot and updates
 Timetable --> Search : publishes train schedules
 Timetable --> Booking : publishes seat layouts\nfor scheduled trips
 Booking --> Payments : requests payment or refund
-Payments --> Booking : confirms successful payment
+Payments --> Booking : reports payment\nand refund outcomes
 Booking --> Passengers : requests passenger details\nfor ticket issuance
 Booking --> Notifications : publishes TicketIssued\nsends ResendTicketEmail
+Notifications --> Booking : requests ticket copy\nand email address
 Booking --> History : publishes TicketIssued\nand TicketCancelled
+History --> Booking : checks ticket access
 Payments --> History : publishes RefundCompleted
 @enduml
