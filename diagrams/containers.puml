@@ -1,6 +1,6 @@
 @startuml
 !pragma layout smetana
-title Railway Ticketing System - C4 Container Diagram
+title Railway Ticketing System - Container Diagram
 top to bottom direction
 skinparam shadowing false
 skinparam defaultFontName SansSerif
