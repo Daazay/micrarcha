@@ -14,6 +14,8 @@
 | `GET /bookings/{bookingId}` | `bookingId` в пути | `200` — `amountMinor`, `currency`, `paymentStatus` и `ticketId`. До выпуска Ticket его идентификатор равен `null`. | `404`. |
 | `POST /tickets/{ticketId}/return` | Без тела | `202` — `ticketStatus`, `refundId`, `refundStatus`; повтор для оформленного возврата — `200` с тем же `refundId`. | `404`; `409` — условия возврата не выполнены. |
 | `POST /tickets/{ticketId}/resend-email` | Заголовок `Idempotency-Key` | `202` — `requestId`. Сетевой повтор использует тот же ключ; новое нажатие — новый. | `404`. |
+| `GET /tickets` | Необязательный фильтр `period=upcoming` или `period=past` по времени отправления со станции посадки | `200` — массив `tickets` владельца Booking, включая аннулированные. В сводке: `ticketId`, `tripId`, остановки, `departureAt`, `ticketStatus`. | `401`; `400` — неизвестное значение фильтра. |
+| `GET /tickets/{ticketId}` | Идентификатор Ticket | `200` — сводка, Carriage, Seat и снимок Passenger; после запроса возврата — `refundId` и `refundStatus`. | `401`; `404` — Ticket отсутствует или недоступен. |
 
 После запуска оплаты кабинет читает Booking через GET. Значения `paymentStatus`: `NOT_STARTED`, `PENDING`, `SUCCEEDED`, `FAILED`. При `SUCCEEDED` и пустом `ticketId` выпуск ещё выполняется.
 
