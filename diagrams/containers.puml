@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+title Railway Ticketing System — C4 Container Diagram
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam nodesep 28
+skinparam ranksep 44
+skinparam rectangleBackgroundColor #E6F1F8
+skinparam databaseBackgroundColor #E9F4EB
+skinparam ArrowColor #486170
+
+actor "Customer" as Customer
+actor "Timetable operator" as Operator
+rectangle "Railway Ticketing System" as System #FFFFFF {
+  rectangle "Customer Portal\n[Web application]" as Portal
+  rectangle "Search\n[Service]" as Search
+  rectangle "Booking and Ticketing\n[Service]" as Booking
+  rectangle "Passenger Management\n[Service]" as Profiles
+  rectangle "Operation History\n[Service]" as History
+  rectangle "Timetable\n[Service]" as Timetable
+  rectangle "Payments\n[Service]" as Payments
+  rectangle "Notifications\n[Service]" as Notifications
+  queue "Message Broker\n[Messaging infrastructure]" as Broker
+  database "Search Index" as SearchDB
+  database "Bookings, Tickets\nand Seat Occupancy" as BookingDB
+  database "Passenger Profiles" as ProfilesDB
+  database "Operation Records" as HistoryDB
+  database "Schedules and\nSeat Layouts" as TimetableDB
+  database "Payments\nand Refunds" as PaymentsDB
+  database "Deliveries\nand Attempts" as NotificationsDB
+}
+rectangle "Payment Provider\n[External system]" as Bank #F3E9DC
+rectangle "Email Provider\n[External system]" as Mail #F3E9DC
+
+Customer --> Portal : uses
+Operator --> Timetable : publishes trips
+Portal --> Search : finds trips
+Portal --> Booking : manages bookings
+Portal --> Profiles : manages profiles
+Portal --> History : reads history
+History --> Booking : checks access
+Booking --> Profiles : reads passenger details
+Notifications --> Booking : retrieves ticket copy
+Payments --> Bank : charges, refunds, reconciles
+Notifications --> Mail : sends email, tracks delivery
+Search --> SearchDB
+Booking --> BookingDB
+Profiles --> ProfilesDB
+History --> HistoryDB
+Timetable --> TimetableDB
+Payments --> PaymentsDB
+Notifications --> NotificationsDB
+
+legend bottom
+  **Asynchronous routes through Message Broker**
+  |= Producer |= Consumers |= Commands or events |
+  | Timetable | Search; Booking and Ticketing | Schedules; seat layouts |
+  | Booking and Ticketing | Search | Availability snapshots and updates |
+  | Booking and Ticketing | Payments | Payment and refund requests |
+  | Payments | Booking and Ticketing; Operation History | Payment/refund outcomes; completed refunds for history |
+  | Booking and Ticketing | Notifications; Operation History | TicketIssued to both; resend to Notifications; TicketCancelled to history |
+  Service-to-service request arrows use HTTP. Each database arrow denotes exclusive ownership and read/write access.
+endlegend
+@enduml
