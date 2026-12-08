@@ -21,7 +21,7 @@ rectangle "Railway Ticketing System" as System #FFFFFF {
   rectangle "Timetable\n[Service]" as Timetable
   rectangle "Payments\n[Service]" as Payments
   rectangle "Notifications\n[Service]" as Notifications
-  queue "Message Broker\n[Messaging infrastructure]" as Broker
+  queue "Message Broker\n[Apache Kafka]" as Broker #FFF0CE
   database "Search Index" as SearchDB
   database "Bookings, Tickets\nand Seat Occupancy" as BookingDB
   database "Passenger Profiles" as ProfilesDB
@@ -44,6 +44,12 @@ Booking --> Profiles : reads passenger details
 Notifications --> Booking : retrieves ticket copy
 Payments --> Bank : charges, refunds, reconciles
 Notifications --> Mail : sends email, tracks delivery
+Timetable -[#A05220,dashed]-> Broker
+Booking <-[#A05220,dashed]-> Broker
+Payments <-[#A05220,dashed]-> Broker
+Broker -[#A05220,dashed]-> Search
+Broker -[#A05220,dashed]-> History
+Broker -[#A05220,dashed]-> Notifications
 Search --> SearchDB
 Booking --> BookingDB
 Profiles --> ProfilesDB
@@ -53,7 +59,8 @@ Payments --> PaymentsDB
 Notifications --> NotificationsDB
 
 legend bottom
-  **Asynchronous routes through Message Broker**
+  **Dashed arrows: asynchronous message flow through Kafka**
+  Two arrowheads indicate a service both publishes and consumes.
   |= Producer |= Consumers |= Commands or events |
   | Timetable | Search; Booking and Ticketing | Schedules; seat layouts |
   | Booking and Ticketing | Search | Availability snapshots and updates |
