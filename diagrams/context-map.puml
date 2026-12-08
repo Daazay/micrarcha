@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+title Railway Ticketing Context Map
+top to bottom direction
+
+rectangle "Booking and Ticketing" as Booking
+rectangle "Search" as Search
+rectangle "Timetable" as Timetable
+rectangle "Payments" as Payments
+rectangle "Passenger Management" as Passengers
+rectangle "Notifications" as Notifications
+rectangle "Operation History" as History
+
+Booking --> Search : publishes seat availability updates
+Timetable --> Search : publishes train schedules
+Timetable --> Booking : publishes seat layouts\nfor scheduled trips
+Booking --> Payments : requests payment or refund
+Payments --> Booking : confirms successful payment
+Booking --> Passengers : requests passenger details\nfor ticket issuance
+Booking --> Notifications : publishes TicketIssued\nsends ResendTicketEmail
+Booking --> History : publishes TicketIssued\nand TicketCancelled
+Payments --> History : publishes RefundCompleted
+@enduml
